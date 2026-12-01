@@ -7,23 +7,32 @@
     </xs:restriction>
   </xs:simpleType>   
 
-  <xs:complexType name="PhType">   
-   <xs:attribute name="phone" use="required">
-     <xs:simpleType>
-        <xs:restriction base="xs:string">
-         <xs:pattern value="\d{3}-?\d{2}-?\d{2}"/>
-        </xs:restriction>
-      </xs:simpleType>
-    </xs:attribute>    
-    <xs:attribute name="type" type="PhoneType" use="required"/>
-  </xs:complexType>
+  <xs:simpleType name='PhType'> 
+	  <xs:restriction base='xs:string'> 
+		  <xs:pattern value='\d{3}-\d{2}-\d{2}'/> 
+	  </xs:restriction> 		  
+  </xs:simpleType>
 
-  <xs:simpleType name='PhoneType'> 
+  <xs:simpleType name='PhoneKType'> 
 	  <xs:restriction base='xs:string'> 
 		  <xs:enumeration value='work'/> 
 		  <xs:enumeration value='home'/> 
 	  </xs:restriction> 
   </xs:simpleType> 
+  
+    <xs:complexType name="PhoneType">
+    <xs:simpleContent>
+      <xs:extension base="PhType">
+        <xs:attribute name="type" type="PhoneKType" use="optional"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+  
+  <xs:complexType name="phonesType">
+    <xs:sequence>
+      <xs:element name="phone" type="PhoneType" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
   
   <xs:complexType name='addressType'>
     <xs:all>
@@ -44,22 +53,29 @@
      <xs:sequence>
          <xs:element name = 'name' type='nameType' minOccurs='1' maxOccurs='1' />                                
          <xs:element name = 'address'  type='addressType' minOccurs='1' maxOccurs='1'/>
-         <xs:element name = 'phones' type='PhType' minOccurs='1' maxOccurs='unbounded'/>
+         <xs:element name = 'phones' type='phonesType' minOccurs='1' maxOccurs='1'/>
      </xs:sequence>            
      <xs:attribute name = 'id' type='xs:ID' use='required'/>
      <xs:attribute name = 'office' type='xs:IDREF' use='required'/>
   </xs:complexType>
+  
+  <xs:complexType name='officeType'>
+  <xs:simpleContent>
+    <xs:extension base='xs:string'>
+      <xs:attribute name='code' type='xs:ID' use='required'/>
+    </xs:extension>
+  </xs:simpleContent>
+</xs:complexType>
    
   <xs:element name='notebook'>
     <xs:complexType>
       <xs:sequence>
         <xs:element name = 'offices' minOccurs='1' maxOccurs='1'>
-    	   <xs:complexType> 
-              <xs:sequence> 
-                 <xs:element name="office" type="xs:string" minOccurs="1" maxOccurs="unbounded"/>
-              </xs:sequence> 
-              <xs:attribute name="code" type="xs:ID" use="required"/>
-            </xs:complexType> 	     
+          <xs:complexType>               
+            <xs:sequence>
+              <xs:element name='office' type='officeType' minOccurs='1' maxOccurs='unbounded'/>
+            </xs:sequence>
+          </xs:complexType>
         </xs:element> 
         <xs:element name ='person' type='personType' minOccurs='1' maxOccurs='unbounded'>          
         </xs:element>
